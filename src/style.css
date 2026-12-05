@@ -204,3 +204,14 @@ nav button:before {
   .seal, .en { display: none; }
   h1 { font-size: 17px; }
 }
+/* Opaque until the requested frame is ready so preparation never flashes future shots. */
+#notice:not([hidden]) {
+  inset: 0;
+  transform: none;
+  width: auto;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #17141b;
+  z-index: 1;
+}
