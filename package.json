@@ -9,5 +9,6 @@
   "scripts": {
     "start": "python tools/serve.py",
     "build": "python tools/build_site.py"
-  }
+  },
+  "license": "MIT"
 }

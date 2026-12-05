@@ -1,0 +1,18 @@
+Bellfall V5 / phobeVFX
+Copyright (c) 2026 Mahongzuo
+https://github.com/Mahongzuo/phobeVFX
+
+The MIT License in LICENSE applies to the project code, documentation and
+included original assets to the extent that the author can license them.
+Commercial use is welcome, including in closed-source products. Keep the
+copyright and permission notices in copies or substantial portions.
+
+The author generated the two source character meshes using AI. This grant
+does not cover rights held by others in underlying character designs,
+names, trademarks or the reference work. The reference video is credited
+in the repository README and is not distributed with this project.
+
+Three.js is separately licensed by its authors under MIT. Its notice is
+in docs/three-LICENSE.txt in the repository and vendor/three/LICENSE in
+the built site. Other third-party tools and dependencies retain their
+own licenses.

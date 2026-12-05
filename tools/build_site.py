@@ -15,7 +15,7 @@ def copy(src, target):
     copy2(src, dest)
 
 
-for name in ("index.html", "docs/f478.jpg", "docs/preview.mp4", "assets/basalt.jpg", "assets/basalt-normal.jpg", "assets/smoke-0.png",
+for name in ("index.html", "LICENSE", "NOTICE.txt", "docs/f478.jpg", "docs/preview.mp4", "assets/basalt.jpg", "assets/basalt-normal.jpg", "assets/smoke-0.png",
              "Characters/GameReady/Phoebe.glb", "Characters/GameReady/Qgirl.glb"):
     copy(root / name, name)
 for pattern in ("src/**/*.js", "src/style.css", "assets/showcase/**/*.json", "assets/showcase/**/*.gz",
