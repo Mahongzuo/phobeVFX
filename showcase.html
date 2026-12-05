@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>钟裂 · 逐帧精修 V5</title>
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./node_modules/three/build/three.webgpu.js",
+          "three/webgpu": "./node_modules/three/build/three.webgpu.js",
+          "three/tsl": "./node_modules/three/build/three.tsl.js",
+          "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="title">
+          <span class="seal" aria-hidden="true">鐘</span>
+          <h1>钟裂</h1>
+          <span class="en">Bellfall · V5</span>
+        </div>
+        <div class="right">
+          <span id="backend">加载中</span
+          ><button id="full" aria-label="全屏" title="全屏">⛶</button>
+        </div>
+      </header>
+      <section id="stage" aria-label="实时三维特效">
+        <canvas id="screen"></canvas>
+        <div id="notice" role="status">正在载入钟体与材质…</div>
+      </section>
+      <footer>
+        <div class="controls">
+          <button id="play" aria-label="暂停" title="播放 / 暂停（空格）">
+            Ⅱ</button
+          ><button id="restart" aria-label="从头播放" title="从头播放（R）">
+            ↺</button
+          ><span id="phase"></span>
+          <div class="spacer"></div>
+          <label for="speed" class="sr">播放速度</label
+          ><select id="speed">
+            <option value=".25">0.25×</option>
+            <option value=".5">0.5×</option>
+            <option value="1" selected>1×</option></select
+          ><output id="clock">00.00 / 13.93</output>
+        </div>
+        <input
+          id="seek"
+          type="range"
+          min="0"
+          max="13.93"
+          step="any"
+          value="0"
+          aria-label="时间轴"
+        />
+        <nav aria-label="跳转到段落"></nav>
+      </footer>
+    </main>
+    <script type="module" src="./src/showcase/main.js"></script>
+  </body>
+</html>

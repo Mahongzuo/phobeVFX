@@ -1,0 +1,20 @@
+{
+ "20": {"caster0Feet": [0.445, 0.578], "caster0Head": [0.442, 0.356], "sword0Feet": [0.912, 0.764], "sword0Head": [0.917, 0.607]},
+ "160": {"nearBase": [0.335, 0.753], "nearTop": [0.329, 0.454], "nearL": [0.274, null], "nearR": [0.395, null], "nearFront": [null, 0.7875], "farBase": [0.59, 0.335], "farTop": [0.59, 0.172], "farL": [0.548, null], "farR": [0.634, null], "farFront": [null, 0.35], "sword0Feet": [0.912, 0.764], "sword0Head": [0.917, 0.607]},
+ "200": {"lipL": [0.4156, null], "lipR": [0.527, null], "lipFront": [null, 0.542]},
+ "214": {"bellTop": [0.468, 0.298], "lipL": [0.412, null], "lipR": [0.537, null], "lipFront": [null, 0.567], "sword0Head": [0.893, 0.63]},
+ "230": {"bellTop": [0.45, 0.2875], "lipL": [0.386, null], "lipR": [0.514, null], "lipFront": [null, 0.5625], "sword0Head": [0.875, 0.605], "sword0Feet": [0.875, 0.77]},
+ "276": {"bellTop": [0.265, 0.239], "lipL": [0.209, null], "lipR": [0.337, null], "lipFront": [null, 0.525], "sword0Head": [0.72, 0.57], "sword0Feet": [0.72, 0.72]},
+ "320": {"bellTop": [0.216, 0.189], "lipL": [0.166, null], "lipR": [0.299, null], "lipFront": [null, 0.51], "sword0Mid": [0.655, 0.642]},
+ "334": {"bellTop": [0.39, 0.25], "lipL": [0.32, null], "lipR": [0.46, null], "lipFront": [null, 0.6]},
+ "350": {"bellTop": [0.39, 0.28], "lipL": [0.32, null], "lipR": [0.46, null], "lipFront": [null, 0.63]},
+ "360": {"bellTop": [0.5, 0.32], "lipL": [0.43, null], "lipR": [0.57, null], "lipFront": [null, 0.66]},
+ "372": {"bellTop": [0.509, 0.344], "lipL": [0.44, null], "lipR": [0.575, null], "lipFront": [null, 0.68]},
+ "387": {"bellTop": [0.5, 0.31], "lipL": [0.44, null], "lipR": [0.565, null], "lipFront": [null, 0.655]},
+ "440": {"pile": [0.47, 0.585], "sword1Mid": [0.697, 0.6]},
+ "532": {"casterFeet": [0.51, 0.68], "casterHead": [0.5, 0.39], "sword2Feet": [0.3, 0.547], "sword2Head": [0.297, 0.438]},
+ "606": {"sword2Head": [0.279, 0.432], "sword2Feet": [0.279, 0.511], "pile": [0.47, 0.7]},
+ "652": {"sword2Mid": [0.29, 0.52], "pile": [0.5, 0.64]},
+ "700": {"sword2Head": [0.281, 0.433], "sword2Feet": [0.285, 0.555], "pile": [0.537, 0.67]},
+ "790": {"sword2Mid": [0.285, 0.51]}
+}

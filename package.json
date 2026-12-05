@@ -1,0 +1,13 @@
+{
+  "name": "phobe-vfx",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "scripts": {
+    "start": "python tools/serve.py",
+    "build": "python tools/build_site.py"
+  }
+}
