@@ -70,44 +70,32 @@ function cloud(seed, fold) {
 function seal(rand) {
   return paint(1536, (g, n) => {
     g.translate(n / 2, n / 2);
-    // Warm translucent amber disc body with crisp double-ring luminescence.
-    const disc = g.createRadialGradient(0, 0, 170, 0, 0, 710);
-    disc.addColorStop(0, "rgba(255,145,48,0)");
-    disc.addColorStop(0.45, "rgba(255,160,55,0.08)");
-    disc.addColorStop(0.62, "rgba(255,195,90,0.16)");
-    disc.addColorStop(0.86, "rgba(255,140,42,0.07)");
-    disc.addColorStop(0.96, "rgba(255,185,82,0.19)");
-    disc.addColorStop(1, "rgba(255,120,30,0)");
-    g.fillStyle = disc;
-    g.beginPath();
-    g.arc(0, 0, 710, 0, tau);
-    g.fill();
     g.strokeStyle = g.fillStyle = "white";
-    g.shadowColor = "rgba(255,215,120,0.85)";
-    g.shadowBlur = 10;
+    g.shadowColor = "rgba(255,195,95,0.45)";
+    g.shadowBlur = 4;
     for (const [r, lw] of [
-      [302, 5.2],
-      [314, 2.2],
-      [396, 6.0],
-      [408, 2.4],
-      [438, 3.6],
-      [672, 4.4],
-      [688, 2.4],
+      [302, 3.4],
+      [309, 2.0],
+      [396, 3.6],
+      [403, 2.0],
+      [431, 2.8],
+      [673, 2.4],
+      [686, 1.8],
     ]) {
       for (let i = 0; i < 48; i++) {
         const a = (tau * i) / 48;
-        g.globalAlpha = 0.28 + 0.72 * rand();
+        g.globalAlpha = 0.2 + 0.78 * rand();
         g.lineWidth = lw;
         g.beginPath();
-        g.arc(0, 0, r, a, a + 0.136 * (rand() < 0.11 ? 0.22 : 1));
+        g.arc(0, 0, r, a, a + 0.133 * (rand() < 0.13 ? 0.16 : 1));
         g.stroke();
       }
     }
-    g.shadowBlur = 6;
+    g.shadowBlur = 2;
     for (let j = 0; j < 8; j++) {
       g.rotate(tau / 8);
-      g.globalAlpha = 0.82;
-      g.lineWidth = 4.2;
+      g.globalAlpha = 0.75;
+      g.lineWidth = 3;
       g.beginPath();
       g.moveTo(-76, 423);
       g.bezierCurveTo(-24, 429, -8, 460, 10, 445);
@@ -116,12 +104,12 @@ function seal(rand) {
       g.stroke();
     }
     g.shadowBlur = 0;
-    for (let i = 0; i < 260; i++) {
+    for (let i = 0; i < 220; i++) {
       const a = rand() * tau,
-        r = 536 + rand() * 16;
-      g.globalAlpha = rand() ** 1.7;
+        r = 536 + rand() * 12;
+      g.globalAlpha = rand() ** 2;
       g.beginPath();
-      g.ellipse(r * cos(a), r * sin(a), 1.4 + rand() * 3.8, 1.8, a + Math.PI / 2, 0, tau);
+      g.ellipse(r * cos(a), r * sin(a), 1 + rand() * 3, 1.5, a + Math.PI / 2, 0, tau);
       g.fill();
     }
   });
@@ -218,14 +206,14 @@ export function summon(scene, bell) {
     root.add(m);
     return m;
   };
-  const ring = plane(seal(rand), C(2.15, 0.92, 0.18), true);
+  const ring = plane(seal(rand), C(1.72, 0.54, 0.088), true);
   jobs.push((f) => {
     const t = ramp(177, 209, f);
     ring.visible = f > 177 && f < 246;
-    ring.scale.setScalar(8.4 + 2.9 * t);
+    ring.scale.setScalar(8.2 + 2.8 * t);
     ring.rotation.z = 0.012 * (f - 177);
     ring.position.y = 0.041;
-    ring.material.opacity = 0.78 * gate(f, 177, 179, 211, 246);
+    ring.material.opacity = 0.64 * gate(f, 177, 179, 205, 244);
   });
   // Amber rolling fronts, with dark smoke underneath and gaps between the ejected lobes.
   for (const [x, y, z, w, h] of [
