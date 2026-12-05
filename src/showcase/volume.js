@@ -24,6 +24,7 @@ import {
   interleavedGradientNoise,
   max,
   min,
+  abs,
   exp,
   mix,
   length,
@@ -130,16 +131,23 @@ function instance(scene, volume, look) {
       const s = field(warped);
       If(s.r.add(s.g).greaterThan(0.006), () => {
         const world = p.sub(0.5).mul(u.size);
-        // Break up the soft edge of the low-resolution grid.
-        const noise = mx_noise_float(world.mul(3.6).add(u.drift))
-          .mul(0.68)
-          .add(mx_noise_float(world.mul(9.5).add(u.drift.mul(2))).mul(0.32));
-        const d = max(s.r.mul(noise.mul(1.12).add(1)).sub(u.erode.mul(noise.add(0.18))), 0);
+        // Multi-octave billowy turbulence carves crisp cloud curls out of the low-res VDB grid.
+        const n1 = mx_noise_float(world.mul(3.4).add(u.drift));
+        const n2 = mx_noise_float(world.mul(8.2).add(u.drift.mul(1.8)));
+        const n3 = mx_noise_float(world.mul(16.8).add(u.drift.mul(2.9)));
+        const billow = float(1).sub(abs(n2)).mul(0.5).add(float(1).sub(abs(n3)).mul(0.24));
+        const noise = n1.mul(0.52).add(n2.mul(0.32)).add(n3.mul(0.16));
+        const d = max(
+          s.r.mul(noise.mul(0.88).add(billow.mul(0.55)).add(0.68)).sub(u.erode.mul(float(1).sub(billow.mul(0.55)).add(0.15))),
+          0,
+        );
         const optical = field(p.add(u.sun.mul(0.12)))
-          .r.mul(0.22)
-          .add(field(p.add(u.sun.mul(0.42))).r.mul(0.48))
-          .add(field(p.add(u.sun.mul(0.97))).r.mul(0.72));
-        const lit = exp(optical.mul(u.shadow).negate());
+          .r.mul(0.24)
+          .add(field(p.add(u.sun.mul(0.42))).r.mul(0.52))
+          .add(field(p.add(u.sun.mul(0.97))).r.mul(0.78));
+        // Beer-Powder approximation deepens shadowed creases while brightening billowy rims.
+        const powder = float(1).sub(exp(d.mul(-2.6))).mul(0.46).add(0.54);
+        const lit = exp(optical.mul(u.shadow).negate()).mul(powder);
         const scatter = (at, color, local = false) => {
           const delta = at.sub(world),
             dist = length(delta);
@@ -322,27 +330,29 @@ export async function createVolumes(scene, marks) {
     }),
     instance(scene, v.pillar, {
       origin: [0, 0],
+      time: (f) => f + 3,
       color: 0x67212b,
       warp: 0.37,
-      sigma: 0.91,
-      erode: 0.04,
-      fireLow: [0.53, 0.032, 0.021],
-      fireHigh: [1, 0.22, 0.12],
+      sigma: 1.08,
+      erode: 0.05,
+      fireLow: [0.68, 0.06, 0.025],
+      fireHigh: [1.55, 0.42, 0.11],
       at: (f) => ({
-        fade: gate(f, 181, 187, 235, 282),
+        fade: gate(f, 177, 182, 235, 282),
         fire: keyed(
           [
-            [184, 3],
-            [195, 1.4],
-            [209, 0.63],
+            [178, 1.8],
+            [181, 3.2],
+            [195, 1.5],
+            [209, 0.68],
             [230, 0.12],
             [261, 0],
           ],
           f,
         ),
-        glow: scale([1.2, 0.052, 0.035], gate(f, 181, 187, 201, 246)),
+        glow: scale([1.45, 0.14, 0.045], gate(f, 177, 182, 201, 246)),
         glowAt: [0, 3.5, 0],
-        key: [0.8, 0.28, 0.3],
+        key: [0.88, 0.32, 0.3],
       }),
     }),
     instance(scene, v.draw4, {
@@ -461,18 +471,18 @@ export async function createVolumes(scene, marks) {
       origin: [0, 0],
       order: 5.18,
       time: fallTime,
-      warp: 0.155,
+      warp: 0.18,
       tighten: 0.91,
-      color: 0xafa0af,
-      sigma: 5.6,
-      erode: 0.048,
-      shadow: 3.6,
+      color: 0x8d95ae,
+      sigma: 6.2,
+      erode: 0.11,
+      shadow: 4.3,
       at: (f) => {
         const k = keyed(
           [
             [570, 3],
-            [580, 1.7],
-            [589, 0.54],
+            [580, 1.65],
+            [589, 0.58],
             [604, 0.38],
             [624, 0.19],
             [648, 0],
@@ -481,12 +491,12 @@ export async function createVolumes(scene, marks) {
         );
         return {
           fade: gate(f, 570, 577, 610, 648),
-          key: scale([0.48, 0.39, 0.47], k),
-          ambient: [0.064, 0.055, 0.065],
-          glowAt: [-0.65, 2.36 - 1.42 * ramp(603, 640, f), 1.27],
-          glow: scale([0.36, 1.21, 2.12], k + 1.14 * gate(f, 592, 603, 623, 647)),
-          warmAt: [1.22, 0.94, 2.06],
-          warm: scale([7.4, 3.9, 0.58], gate(f, 579, 585, 591, 605)),
+          key: scale([0.46, 0.48, 0.62], k),
+          ambient: [0.048, 0.056, 0.082],
+          glowAt: [-0.35, 2.55 - 1.42 * ramp(603, 640, f), 1.05],
+          glow: scale([0.38, 1.52, 2.75], k + 1.15 * gate(f, 592, 603, 623, 647)),
+          warmAt: [1.38, 0.88, 2.02],
+          warm: scale([6.8, 3.55, 0.52], gate(f, 579, 585, 591, 605)),
         };
       },
     }),
@@ -503,16 +513,16 @@ export async function createVolumes(scene, marks) {
           ],
           f,
         ),
-      color: 0x9287a5,
-      sigma: 2.36,
-      erode: 0.16,
-      shadow: 3.7,
+      color: 0x828ba8,
+      sigma: 2.75,
+      erode: 0.2,
+      shadow: 4.2,
       at: (f) => {
         const k = keyed(
           [
             [568, 6],
             [577, 4],
-            [589, 0.86],
+            [589, 0.88],
             [602, 0.28],
             [622, 0.055],
             [652, 0],
@@ -521,19 +531,20 @@ export async function createVolumes(scene, marks) {
         );
         return {
           fade: (1 - 0.61 * gate(f, 576, 584, 591, 606)) * (1 - ramp(599, 653, f)),
-          glowAt: [-0.87, 2, 0.65],
-          glow: scale([0.08, 1.03, 1.99], k + 0.52 * gate(f, 593, 605, 620, 644)),
-          warmAt: [0.86, 1.36, 0.73],
-          warm: scale([8.3, 4.5, 0.38], gate(f, 577, 585, 593, 611)),
-          key: scale([0.72, 0.62, 0.89], k),
-          ambient: [0.042, 0.068, 0.14],
+          glowAt: [-0.55, 2.15, 0.65],
+          glow: scale([0.16, 1.38, 2.58], k + 0.62 * gate(f, 593, 605, 620, 644)),
+          warmAt: [1.02, 1.12, 0.85],
+          warm: scale([7.4, 3.9, 0.38], gate(f, 577, 585, 593, 611)),
+          key: scale([0.64, 0.66, 0.94], k),
+          ambient: [0.036, 0.062, 0.135],
         };
       },
     }),
   ];
   const { heads, start, step } = v.fall4.meta;
-  const bead = new T.SphereGeometry(0.061, 7, 5),
-    mat = new T.MeshBasicMaterial({ color: new T.Color(0.15, 2.4, 3.7), transparent: true, depthWrite: false });
+  // Subtle ember shards at the leading edge of smoke trails (avoid oversized glowing balls).
+  const bead = new T.OctahedronGeometry(0.024, 0),
+    mat = new T.MeshBasicMaterial({ color: new T.Color(0.35, 1.15, 1.9), transparent: true, depthWrite: false });
   const tips = heads[0].map(() => {
     const m = new T.Mesh(bead, mat);
     scene.add(m);
@@ -544,7 +555,7 @@ export async function createVolumes(scene, marks) {
       list.forEach((i) => i.update(f, ctx));
       const x = Math.max(0, Math.min(heads.length - 1, (fallTime(f) - start) / step)),
         i = Math.min(heads.length - 2, Math.floor(x));
-      mat.opacity = gate(f, 572, 578, 589, 604);
+      mat.opacity = 0.52 * gate(f, 572, 578, 589, 602);
       tips.forEach((m, j) => {
         m.visible = mat.opacity > 0.002;
         if (m.visible) {

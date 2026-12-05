@@ -21,17 +21,17 @@ function brush(seed) {
   c.height = 512;
   const g = c.getContext("2d");
   g.globalCompositeOperation = "lighter";
-  // Broken fibres, broad translucent folds, wispy stripped edges.
-  for (let i = 0; i < 325; i++) {
-    const wide = i < 13,
+  // Sleek directional energy fibres with clean negative space (avoid muddy paintbrush streaks).
+  for (let i = 0; i < 210; i++) {
+    const wide = i < 8,
       main = i < 3,
-      y = main ? 100 + i * 9 : 38 + r() ** 1.7 * 384;
-    const a = wide ? -0.1 : r() * 0.9 - 0.12,
-      b = wide ? 1.13 : a + 0.04 + r() * 0.66,
+      y = main ? 92 + i * 8 : 34 + r() ** 1.85 * 390;
+    const a = wide ? -0.1 : r() * 0.85 - 0.1,
+      b = wide ? 1.13 : a + 0.1 + r() * 0.68,
       phase = r() * 6.28;
     const d = g.createLinearGradient(a * 2048, 0, b * 2048, 0);
-    const col = main ? "218,253,255" : y < 154 ? "150,224,255" : y < 285 ? "108,154,255" : "135,90,255";
-    const strength = wide ? 0.025 + r() * 0.053 : 0.08 + r() * 0.84;
+    const col = main ? "225,252,255" : y < 145 ? "140,218,255" : y < 275 ? "82,126,255" : "116,66,245";
+    const strength = wide ? 0.018 + r() * 0.036 : 0.055 + r() * 0.56;
     for (const [k, v] of [
       [0, 0],
       [0.32, 0.85],
@@ -41,16 +41,15 @@ function brush(seed) {
     ])
       d.addColorStop(k, "rgba(" + col + "," + strength * v + ")");
     g.strokeStyle = d;
-    g.lineWidth = wide ? 16 + r() * 88 : 0.55 + r() ** 4 * 4;
+    g.lineWidth = wide ? 14 + r() * 54 : 0.5 + r() ** 4 * 2.8;
     g.beginPath();
     for (let j = 0; j <= 90; j++) {
       const t = a + ((b - a) * j) / 90,
         h =
           y +
-          (main ? 6 : 43) * Math.sin(9 * t + phase) +
-          18 * Math.sin(t * 14 + y * 0.011) +
-          7 * Math.sin(24 * t + phase) +
-          r() * 1.8;
+          (main ? 4 : 26) * Math.sin(7 * t + phase) +
+          10 * Math.sin(t * 13 + y * 0.011) +
+          3.5 * Math.sin(22 * t + phase);
       g.lineTo(t * 2048, h);
     }
     g.stroke();
@@ -400,21 +399,21 @@ export async function strokes(scene, camera, film, cast, bell) {
             (ref === 364 ? 0.14 + 0.86 * ramp(head - 0.42, head, t) : 1) *
             (layer === 0 ? 0.85 : layer === 1 ? 0.55 : layer === 3 ? 1.2 : 1);
           const cool = 1 - ramp(0, 12, age),
-            k = crest * (heavy ? 8 : 5);
+            k = crest * (heavy ? 5.6 : 3.6);
           return [
             p.clone().addScaledVector(n, offset - w * 0.27),
             p.clone().addScaledVector(n, offset + w * 0.73),
             layer === 3
-              ? C(b, b, b)
-              : C((0.16 + 0.29 * cool + k) * b, (0.11 + 0.48 * cool + k * 1.14) * b, (0.55 + 0.39 * cool + k) * b),
+              ? C(b * 1.15, b * 1.15, b * 1.15)
+              : C((0.12 + 0.24 * cool + k) * b, (0.09 + 0.44 * cool + k * 1.16) * b, (0.58 + 0.42 * cool + k * 1.08) * b),
           ];
         });
         if (layer === 0)
           hot(
             points[Math.round(N * clamp(head - 0.045))],
-            gate(f, start, start + 1, peak, peak + 3) * (heavy ? 1.55 : ref === 355 ? 1.18 : 0.38),
-            heavy ? 4.1 : ref === 355 ? 3.8 : 1.72,
-            C(1.17, 1.62, 2.45),
+            gate(f, start, start + 1, peak, peak + 3) * (heavy ? 1.05 : ref === 355 ? 0.72 : 0.3),
+            heavy ? 2.45 : ref === 355 ? 1.95 : 1.18,
+            C(0.92, 1.48, 2.35),
           );
       });
     }
@@ -465,7 +464,7 @@ export async function strokes(scene, camera, film, cast, bell) {
     updates.push((f) => {
       const k = gate(f, birth - 1, birth + 1, ref === 352 ? 351 : birth + 3, end);
       echo.visible = k > 0.001;
-      mat.opacity = 0.69 * k;
+      mat.opacity = 0.44 * k;
     });
   }
   cast.update(0);
@@ -620,12 +619,16 @@ export async function strokes(scene, camera, film, cast, bell) {
           .lerp(b, t * reach)
           .addScaledVector(side, width * (0.019 * Math.sin(39 * t) + 0.011 * Math.sin(97 * t)));
         p.y = 0.029;
-        const w = width * (0.57 + 0.43 * Math.sin(Math.PI * t)) * (1 + 0.13 * Math.sin(61 * t));
-        const e = k * (0.39 + 1.31 * pulse(f, start, 14)) * (0.46 + 0.54 * Math.sin(Math.PI * t));
+        const w = width * (0.52 + 0.48 * Math.sin(Math.PI * t)) * (1 + 0.13 * Math.sin(61 * t));
+        const e =
+          k *
+          (0.32 + 1.05 * pulse(f, start, 14)) *
+          (0.42 + 0.58 * Math.sin(Math.PI * t)) *
+          (ref === 495 ? 1 - 0.68 * ramp(565, 588, f) : 0.68);
         return [
           p.clone().addScaledVector(side, -w * 0.51),
           p.clone().addScaledVector(side, w * 0.49),
-          ref === 495 ? C(0.04 * e, 0.21 * e, 0.33 * e) : C(0.77 * e, 0.97 * e, 1.53 * e),
+          ref === 495 ? C(0.05 * e, 0.24 * e, 0.42 * e) : C(0.44 * e, 0.68 * e, 1.24 * e),
         ];
       });
     });
@@ -677,9 +680,9 @@ export async function strokes(scene, camera, film, cast, bell) {
           const w = width * (j ? 0.27 : 1.7) * Math.sin(Math.PI * t) ** 0.62;
           const k =
             gate(f, start + t * 3, start + 4 + t * 3, end - 38, end) *
-            (0.13 + pulse(f, start, 9)) *
+            (0.11 + pulse(f, start, 9)) *
             (0.5 + 0.5 * Math.sin(t * 57 + j * 7)) *
-            (ref === 495 ? 0.3 : 0.52);
+            (ref === 495 ? 0.24 * (1 - 0.7 * ramp(566, 588, f)) : 0.36);
           return [
             p,
             p.clone().addScaledVector(side, w),

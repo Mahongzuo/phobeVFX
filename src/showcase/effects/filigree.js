@@ -95,7 +95,7 @@ function fracture(scene, x, z, start, end, radius, cold, rand, each) {
       fade = 1 - ramp(end - 19, end, f);
     m.scale.setScalar(0.43 + 0.57 * open);
     m.material.opacity =
-      (start === 282 ? 0 : 1) * fade * open * (0.48 + 0.52 * pulse(f, start, 20)) * (start === 568 ? 0.29 : 1);
+      (start === 282 ? 0 : 1) * fade * open * (0.48 + 0.52 * pulse(f, start, 20)) * (start === 568 ? 0.05 : 1);
     data.forEach(([a, r, w, k, slab], i) => {
       const u = clamp((age - r * 3) / (k * 24)),
         s =
@@ -210,10 +210,10 @@ export function details(scene, camera, marks, cast) {
       s.position.copy(p);
       s.material.opacity = k;
     }
-    spikes.scale.setScalar(0.82 + 3.49 * k);
+    spikes.scale.setScalar(0.72 + 2.85 * k);
     spikes.material.rotation = -0.31 + (f - 285) * 0.064;
-    core.scale.setScalar(0.15 + 0.45 * k);
-    haze.scale.setScalar(0.42 + 2.1 * k);
+    core.scale.setScalar(0.12 + 0.38 * k);
+    haze.scale.setScalar(0.38 + 1.85 * k);
     ghost.scale.setScalar(4.9);
     ghost.material.rotation = 0.4;
     ghost.material.opacity = k * 0.38;
