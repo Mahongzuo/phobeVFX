@@ -88,12 +88,42 @@ addEventListener("keydown", (e) => {
 playing(state.playing);
 seek(0);
 
+// Draw representative poses through the actual pipeline, including depth, shadows,
+// volume shaders and post-processing. The film clock stays still behind the cover.
+const cues = [
+  ["场景", [0, 32]],
+  ["升钟", [45, 53, 96, 105, 145]],
+  ["合钟", [177, 180, 186, 204]],
+  ["蓄力", [260, 281, 289, 319]],
+  ["连斩", [326, 331, 336, 344, 355, 365, 391, 395, 410]],
+  ["时停", [469, 475, 485, 518, 526, 555]],
+  ["烟爆", [568, 571, 579, 590, 612, 655, 790]],
+];
+const nextPaint = () => new Promise(resolve => {
+  if (document.hidden) setTimeout(resolve, 0);
+  else requestAnimationFrame(resolve);
+});
+
+async function preparePlayback(renderer) {
+  const total = cues.reduce((sum, [, frames]) => sum + frames.length, 0);
+  let done = 0;
+  for (const [label, frames] of cues) {
+    for (const f of frames) {
+      $("#notice").textContent = "正在准备" + label + " · " + Math.round(100 * done / total) + "%";
+      await nextPaint();
+      draw(f);
+      done++;
+    }
+  }
+  $("#notice").textContent = "准备播放 · 100%";
+  if (renderer.backend.isWebGPUBackend) await renderer.backend.device.queue.onSubmittedWorkDone();
+}
+
 async function init() {
   const quality = $("#quality");
   if (capture) quality.value = "full";
-  const stage = await createStage($("#screen"));
+  const [stage, film] = await Promise.all([createStage($("#screen")), loadCamera()]);
   const { renderer, scene, camera } = stage;
-  const film = await loadCamera();
   const [bell, cast, volumes] = await Promise.all([
     createBell(scene, film.marks),
     createCast(scene, film.marks, film.scale, film),
@@ -130,6 +160,9 @@ async function init() {
     seek(state.time);
     quality.blur();
   };
+  stage.resize();
+  const warm = query.get("warmup") === "1" || (!capture && query.get("warmup") !== "0");
+  if (warm) await preparePlayback(renderer);
   new ResizeObserver(() => {
     stage.resize();
     seek(state.time);
@@ -138,7 +171,11 @@ async function init() {
   const requested = query.get("t");
   const still = requested !== null && Number.isFinite(Number(requested));
   if (still) playing(false);
-  seek(still ? Number(requested) : 0);
+  seek(still ? Number(requested) : state.time);
+  if (warm) {
+    if (renderer.backend.isWebGPUBackend) await renderer.backend.device.queue.onSubmittedWorkDone();
+    await nextPaint();
+  }
   $("#notice").hidden = true;
   if (!capture) {
     let last = performance.now();
