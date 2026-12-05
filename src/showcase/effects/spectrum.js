@@ -13,11 +13,11 @@ export function echoMaterial() {
     side: T.DoubleSide,
     forceSinglePass: true,
   });
-  const rim = abs(dot(normalView, positionViewDirection)).oneMinus().pow(2.3);
-  const stria = sin(positionLocal.y.mul(144).add(positionLocal.x.mul(63)))
-    .mul(0.18)
-    .add(0.82);
-  m.colorNode = vec3(0.42, 0.73, 1.48).mul(rim.mul(2.8).add(0.086)).mul(stria);
+  const rim = abs(dot(normalView, positionViewDirection)).oneMinus().pow(3.1);
+  const stria = sin(positionLocal.y.mul(160).add(positionLocal.x.mul(72)))
+    .mul(0.24)
+    .add(0.76);
+  m.colorNode = vec3(0.32, 0.66, 1.55).mul(rim.mul(2.4).add(0.028)).mul(stria);
   return m;
 }
 // A narrow spectral boundary, a translucent folded interior and discontinuous filaments.
@@ -34,68 +34,68 @@ export function spectrum(kind = "veil") {
   const d = g.createLinearGradient(0, 0, 0, 512);
   const stops = edge
     ? [
-        [0, "#ff254600"],
-        [0.08, "#ff493d"],
-        [0.24, "#ffc260"],
-        [0.39, "#c5ff73"],
-        [0.51, "#73fff9"],
-        [0.64, "#649aff"],
-        [0.81, "#a458ff"],
-        [1, "#8743ff00"],
+        [0, "#ff2a4000"],
+        [0.14, "#ff4b2b"],
+        [0.27, "#ffb347"],
+        [0.42, "#e8ffff"],
+        [0.52, "#7ef5ff"],
+        [0.67, "#4d7dff"],
+        [0.83, "#8b3dff"],
+        [1, "#6c24ff00"],
       ]
     : scar
       ? [
-          [0, "#5069cf00"],
-          [0.35, "#7564b22c"],
-          [0.45, "#adbfff87"],
-          [0.475, "#e5faff"],
-          [0.49, "#10101b00"],
-          [0.54, "#10101b00"],
-          [0.55, "#86acffba"],
-          [0.69, "#6167bf24"],
-          [1, "#4242bc00"],
+          [0, "#3b4fb800"],
+          [0.37, "#52469c22"],
+          [0.455, "#8cb2ff78"],
+          [0.478, "#dffaff"],
+          [0.492, "#0c0c1600"],
+          [0.538, "#0c0c1600"],
+          [0.552, "#6a9cffaa"],
+          [0.67, "#4a4ea81c"],
+          [1, "#32329e00"],
         ]
       : beam
         ? [
-            [0, "#7584ff00"],
-            [0.19, "#8692fa14"],
-            [0.36, "#b5dbff59"],
-            [0.44, "#d9fbff"],
+            [0, "#5c6eff00"],
+            [0.22, "#6c7ef810"],
+            [0.39, "#9ad3ff48"],
+            [0.455, "#e2fdff"],
             [0.5, "#ffffff"],
-            [0.56, "#c4f4ff"],
-            [0.62, "#5b69cd39"],
-            [0.87, "#8683ff0b"],
-            [1, "#6261de00"],
+            [0.545, "#c2f4ff"],
+            [0.61, "#4e5cc830"],
+            [0.84, "#6f68f508"],
+            [1, "#504fd600"],
           ]
         : [
-            [0, "#6375f400"],
-            [0.08, "#739afc14"],
-            [0.14, "#a6d6ff83"],
-            [0.155, "#ecffff"],
-            [0.173, "#a6eaffad"],
-            [0.27, "#8295efa6"],
-            [0.48, "#494cd279"],
-            [0.76, "#4934c335"],
-            [1, "#6841ef00"],
+            [0, "#4b5ee800"],
+            [0.08, "#6a96ff18"],
+            [0.135, "#b5e6ff96"],
+            [0.152, "#f4ffff"],
+            [0.168, "#8bdfff8a"],
+            [0.25, "#4c6ae86e"],
+            [0.46, "#2c36b848"],
+            [0.74, "#2d1d9922"],
+            [1, "#4e28d600"],
           ];
   for (const [t, v] of stops) d.addColorStop(t, v);
   g.fillStyle = d;
   g.fillRect(0, 0, c.width, c.height);
   if (!edge) {
-    for (let i = 0; i < 460; i++) {
+    for (let i = 0; i < 360; i++) {
       const a = r() * 2260 - 340,
-        y = r() ** 1.5 * 472 + 15,
-        w = 43 + r() ** 2 * 1160,
+        y = r() ** 1.6 * 450 + 20,
+        w = 80 + r() ** 1.8 * 1280,
         k = r(),
         q = r() * 6.28;
-      g.globalCompositeOperation = i % 4 ? "source-over" : "destination-out";
+      g.globalCompositeOperation = i % 3 === 0 ? "destination-out" : "source-over";
       g.strokeStyle =
-        i % 4 === 0 ? "rgba(0,0,0,.45)" : i % 5 ? "rgba(172,214,255," + (0.08 + 0.41 * k) + ")" : "rgba(241,246,255,.66)";
-      g.lineWidth = i % 4 === 0 ? 1 + r() * 12 : 0.6 + r() ** 4 * 4;
+        i % 3 === 0 ? "rgba(0,0,0,.42)" : i % 5 ? "rgba(155,212,255," + (0.05 + 0.28 * k) + ")" : "rgba(235,248,255,.52)";
+      g.lineWidth = i % 3 === 0 ? 1.5 + r() * 11 : 0.5 + r() ** 4 * 2.8;
       g.beginPath();
       for (let j = 0; j <= 40; j++) {
         const t = j / 40;
-        g.lineTo(a + w * t, y + (beam ? 5 : 24) * Math.sin(t * 4 + q) + 6 * Math.sin(9 * t + q) + r() * 1.7);
+        g.lineTo(a + w * t, y + (beam ? 3.5 : 16) * Math.sin(t * 3.5 + q) + 4 * Math.sin(8 * t + q));
       }
       g.stroke();
     }

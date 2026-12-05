@@ -274,7 +274,7 @@ export function createEffects(scene, camera, marks, lamps) {
     [392, 220, [0, 1.6, 0], [1.0, 1.4, 1.0], [3.0, 2.6, 2.0], 3, 14, 0.5, 12, 1.2, 60, 0.07],
     // Thrown along the lance and caught in the air when time stops.
     [F.lanceFlash, 260, [0.45, 1.1, -0.7], [5.5, 1.1, 4.0], [1.8, 2.8, 3.6], 4, 30, 0.25, 6, 0.6, 130, 0.035],
-    [F.detonate, 320, [0, 1.0, 0], [1.2, 0.8, 1.2], [1.6, 3.2, 3.6], 6, 30, 0.45, 9, 1.0, 80, 0.09],
+    [F.detonate, 180, [0, 0.9, 0], [1.4, 0.6, 1.4], [1.5, 3.1, 3.6], 7, 32, 0.22, 9, 1.0, 75, 0.075],
   ];
   const MAX = BURSTS.reduce((n, b) => n + b[1], 0);
   const sparks = new T.InstancedMesh(new T.PlaneGeometry(1, 1), glowing(maps.dot, { opacity: 1 }), MAX);
@@ -300,14 +300,23 @@ export function createEffects(scene, camera, marks, lamps) {
   const m4 = new T.Matrix4(),
     p3 = new T.Vector3(),
     s3 = new T.Vector3(),
+    v3 = new T.Vector3(),
+    camR = new T.Vector3(),
+    camU = new T.Vector3(),
+    qRot = new T.Quaternion(),
+    qSpin = new T.Quaternion(),
+    zAxis = new T.Vector3(0, 0, 1),
     tint = new T.Color();
   sparks.setColorAt(0, tint.setRGB(1, 1, 1));
   each((f) => {
     let n = 0;
+    camR.setFromMatrixColumn(camera.matrixWorld, 0);
+    camU.setFromMatrixColumn(camera.matrixWorld, 1);
     BURSTS.forEach(([at, , origin, , rgb, , , , gravity, drag, life, size], b) => {
       const age = felt(f) - felt(at);
       if (f < at || age > life) return;
       const t = age / 60;
+      const streak = at === F.detonate || at === F.lanceFlash;
       for (const s of seeds[b]) {
         const k = age / (life * s.life);
         if (k >= 1) continue;
@@ -317,9 +326,19 @@ export function createEffects(scene, camera, marks, lamps) {
           Math.max(0.03, origin[1] + s.o[1] + s.v[1] * run - 0.5 * gravity * t * t),
           origin[2] + s.o[2] + s.v[2] * run,
         );
-        const bright = (at === F.detonate ? 0.26 : 1) * (1 - k) ** 1.5,
+        const bright = (at === F.detonate ? 0.34 : 1) * (1 - k) ** 1.4,
           w = size * s.size * (0.6 + 0.4 * (1 - k));
-        sparks.setMatrixAt(n, m4.compose(p3, camera.quaternion, s3.set(w, w, w)));
+        if (streak) {
+          const decay = Math.exp(-drag * t);
+          v3.set(s.v[0] * decay, s.v[1] * decay - gravity * t, s.v[2] * decay);
+          const ang = Math.atan2(v3.dot(camU), v3.dot(camR));
+          qSpin.setFromAxisAngle(zAxis, ang);
+          qRot.copy(camera.quaternion).multiply(qSpin);
+          const len = w * (at === F.detonate ? 2.4 + 2.2 * (1 - k) : 2.8);
+          sparks.setMatrixAt(n, m4.compose(p3, qRot, s3.set(len, w * 0.28, w)));
+        } else {
+          sparks.setMatrixAt(n, m4.compose(p3, camera.quaternion, s3.set(w, w, w)));
+        }
         sparks.setColorAt(n, tint.setRGB(rgb[0] * bright, rgb[1] * bright, rgb[2] * bright));
         n++;
       }

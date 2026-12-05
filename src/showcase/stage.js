@@ -28,7 +28,7 @@ async function createRenderer(canvas) {
 // Flashes of the film: [frame of the peak, strength, half-life in frames, colour]. Strengths are
 // set against the film's own brightness curve (reference/brightness.csv): only the detonation
 // whites the frame out; the bell closing and the lance are bright at the centre.
-const FLASHES = [[F.detonateFlash, 1.95, 0.64, [0.68, 0.94, 1]]];
+const FLASHES = [[F.detonateFlash, 1.42, 0.64, [0.68, 0.94, 1]]];
 // The grade by beat: warm dusk, then the swordsman's violet, the teal of stopped time, cold aftermath.
 const TINT = [
   [0, [1.06, 0.95, 0.88]],
@@ -135,7 +135,7 @@ export async function createStage(canvas) {
     }
     return vec4(acc.div(TAPS), 1);
   });
-  const glow = bloom(color, 0.43, 0.39, 1.08);
+  const glow = bloom(color, 0.37, 0.35, 1.12);
   pipeline.outputNode = Fn(() => {
     const c = lens().add(glow).rgb.toVar();
     c.mulAssign(u.tint);
@@ -187,7 +187,8 @@ export async function createStage(canvas) {
       zoom = Math.max(zoom, k * Math.min(1, power / 3 + 0.25));
     }
     u.flash.value.copy(flash);
-    u.spread.value = 0.28 + 0.52 * zoom;
+    u.spread.value = 0.32 + 0.72 * zoom;
+    u.vignette.value = 0.48 * (1 - 0.68 * zoom);
     u.radial.value = 0.16 * zoom;
     u.blur.value.copy(blur).multiplyScalar(0.44);
     u.fringe.value =

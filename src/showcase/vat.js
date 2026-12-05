@@ -152,7 +152,7 @@ export async function createBell(scene, marks) {
   });
   const fissures = node("Fissures");
   const seam = new T.MeshBasicMaterial({
-    color: new T.Color(2.4, 3.2, 4.2),
+    color: new T.Color(0.65, 1.85, 3.6),
     transparent: true,
     opacity: 0,
     blending: T.AdditiveBlending,
@@ -260,7 +260,7 @@ export async function createBell(scene, marks) {
       c.material.opacity = f < CUT_FRAMES[n] || f >= meta.beats.shatter ? 0 : 0.026 + 0.58 * pulse(f, CUT_FRAMES[n], 2.4);
       c.visible = c.material.opacity > 0;
     });
-    seam.opacity = 0.085 * gate(f, F.heavyStart, F.heavyFlare, meta.beats.shatter, meta.beats.shatter + 3);
+    seam.opacity = 0.068 * gate(f, F.heavyStart, F.heavyFlare, meta.beats.shatter, meta.beats.shatter + 3);
     fissures.visible = seam.opacity > 0;
     // The remains: uncovered by the thinning cloud, brighter for a moment, then they dissolve.
     const shown = f >= F.detonate + 12;

@@ -154,10 +154,11 @@ export function ward(scene, bell) {
     blending: T.AdditiveBlending,
   });
   wall.forceSinglePass = true;
+  const wallRim = abs(dot(normalView, positionViewDirection)).oneMinus().pow(2.1);
   const red = ink.g
-    .mul(0.52)
-    .add(ink.b.mul(0.19))
-    .add(ink.r.mul(0.13))
+    .mul(0.56)
+    .add(ink.b.mul(0.22))
+    .add(ink.r.mul(0.14))
     .mul(heat)
     .mul(
       sin(angle.mul(5).add(h.mul(2)).sub(phase))
@@ -165,29 +166,35 @@ export function ward(scene, bell) {
         .add(0.63),
     );
   const metal = ink.r.mul(0.115).add(0.004).mul(trace);
+  // Keep the dark bronze body legible inside the ward: focus gold radiance on engravings,
+  // molten fracture veins, and grazing Fresnel edges rather than flooding the whole bell white-yellow.
   const blaze = patch
-    .mul(ink.r.mul(1.37).add(0.082).add(grain.mul(0.42)))
-    .add(ink.g.mul(0.67).mul(patch.add(0.19)))
-    .add(ink.b.mul(0.091).mul(patch.add(0.13)))
+    .mul(ink.r.mul(1.05).add(wallRim.mul(0.36)).add(0.016).add(grain.mul(0.18)))
+    .add(ink.g.mul(0.74).mul(patch.add(0.24)))
+    .add(ink.b.mul(0.12).mul(patch.add(0.16)))
     .mul(gold);
-  wall.colorNode = vec3(0.95, 0.011, 0.005)
+  const blazeCore = ink.g.mul(0.55).add(wallRim.mul(0.28)).mul(patch).mul(gold);
+  wall.colorNode = vec3(0.95, 0.014, 0.006)
     .mul(red)
-    .add(vec3(1, 0.55, 0.28).mul(metal))
-    .add(vec3(3.42, 2.14, 0.035).mul(blaze));
+    .add(vec3(1, 0.52, 0.24).mul(metal))
+    .add(vec3(1.95, 0.72, 0.08).mul(blaze))
+    .add(vec3(1.15, 0.88, 0.26).mul(blazeCore));
   const phantom = new T.MeshBasicNodeMaterial({
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
     side: T.FrontSide,
   });
-  const rim = abs(dot(normalView, positionViewDirection)).oneMinus().pow(5);
-  phantom.colorNode = vec3(0.98, 0.34, 0.072)
+  const rim = abs(dot(normalView, positionViewDirection)).oneMinus().pow(3.2);
+  const bands = sin(h.mul(16).sub(phase.mul(2))).mul(0.25).add(0.75);
+  phantom.colorNode = vec3(1.25, 0.44, 0.075)
     .mul(veil)
-    .mul(rim.mul(0.12).add(ink.r.mul(0.019)).add(0.001))
+    .mul(rim.mul(0.42).add(ink.r.mul(0.055)).add(0.002))
+    .mul(bands)
     .mul(
       sin(angle.mul(9).add(h.mul(11)).add(phase))
-        .mul(0.37)
-        .add(0.63),
+        .mul(0.32)
+        .add(0.68),
     );
   const solid = new T.Group(),
     ghost = new T.Group();
@@ -226,19 +233,19 @@ export function ward(scene, bell) {
       gold.value = keyed(
         [
           [176.99, 0],
-          [177, 1],
-          [179, 0.57],
-          [182, 0.33],
-          [185, 0.09],
+          [177, 0.84],
+          [179, 0.44],
+          [182, 0.26],
+          [185, 0.085],
           [190, 0.015],
           [213, 0],
         ],
         f,
       );
-      spread.value = gate(f, 177, 179, 182, 186) * 0.98;
-      veil.value = gate(f, 177, 180, 191, 220) * 0.17;
-      solid.scale.setScalar(1 + 0.56 * gate(f, 177, 179, 181, 188));
-      ghost.scale.set(2.77, 1.91, 2.77);
+      spread.value = gate(f, 177, 179, 182, 186) * 0.84;
+      veil.value = gate(f, 177, 180, 193, 224) * 0.34;
+      solid.scale.setScalar(1 + 0.16 * gate(f, 177, 179, 181, 188));
+      ghost.scale.set(2.45, 1.82, 2.45);
       ghost.rotation.y = 0.005 * (f - 177);
     },
   };

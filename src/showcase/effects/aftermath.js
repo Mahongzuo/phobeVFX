@@ -235,12 +235,43 @@ export function aftermath(scene) {
     grit.setColorAt(i, (i % 6 ? C(0.35, 0.72, 0.98) : C(1, 0.76, 0.41)).multiplyScalar(0.16 + 0.87 * r() ** 4));
   }
   jobs.push((f) => (grit.material.opacity = gate(f, 572, 607, 700, 771)));
-  // Several bright warm specks separate from the right rim of the smoke.
+  const starGlint = surface(256, 256, (g, n) => {
+    const d = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    d.addColorStop(0, "rgba(255,255,255,1)");
+    d.addColorStop(0.06, "rgba(255,248,225,0.68)");
+    d.addColorStop(0.16, "rgba(255,210,130,0.09)");
+    d.addColorStop(0.36, "rgba(255,180,80,0)");
+    d.addColorStop(1, "rgba(255,180,80,0)");
+    g.fillStyle = d;
+    g.fillRect(0, 0, n, n);
+    g.globalCompositeOperation = "lighter";
+    for (const [sx, sy, rot] of [
+      [0.95, 0.022, 0],
+      [0.022, 0.88, 0],
+      [0.44, 0.015, Math.PI / 4],
+      [0.015, 0.44, Math.PI / 4],
+    ]) {
+      g.save();
+      g.translate(128, 128);
+      g.rotate(rot);
+      g.scale(sx, sy);
+      const r2 = g.createRadialGradient(0, 0, 0, 0, 0, 120);
+      r2.addColorStop(0, "rgba(255,255,255,1)");
+      r2.addColorStop(0.32, "rgba(255,235,190,0.38)");
+      r2.addColorStop(1, "rgba(255,200,120,0)");
+      g.fillStyle = r2;
+      g.beginPath();
+      g.arc(0, 0, 120, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+  });
+  // Crisp star glints separate from the right rim of the detonation smoke (matching UE sparkle flares).
   for (let i = 0; i < 23; i++) {
     const m = new T.Sprite(
       new T.SpriteMaterial({
-        map: halo,
-        color: i % 3 ? C(3.4, 2.1, 0.56) : C(2.8, 2.5, 2.1),
+        map: starGlint,
+        color: i % 3 ? C(3.1, 2.0, 0.62) : C(2.9, 2.75, 2.4),
         transparent: true,
         depthWrite: false,
         blending: T.AdditiveBlending,
@@ -248,7 +279,7 @@ export function aftermath(scene) {
     );
     const a = r(),
       b = r(),
-      s = 0.053 + 0.21 * r() ** 3;
+      s = 0.16 + 0.34 * r() ** 2.6;
     root.add(m);
     m.renderOrder = 9;
     jobs.push((f) => {
@@ -256,9 +287,9 @@ export function aftermath(scene) {
         k = gate(t, 0, 0.21, 0.47, 1.09);
       m.visible = k > 0.001;
       if (!m.visible) return;
-      m.position.set(0.68 + t * (1.7 + 3.8 * a), 1.42 + t * (0.42 + 4.2 * b) - t * t * 0.86, 1.68 + 0.31 * a);
-      m.scale.set(s * 1.74, s, 1);
-      m.material.rotation = 0.53 * b;
+      m.position.set(0.78 + t * (1.8 + 4.1 * a), 1.48 + t * (0.45 + 4.4 * b) - t * t * 0.86, 1.68 + 0.31 * a);
+      m.scale.set(s, s, 1);
+      m.material.rotation = 0.32 * b + f * 0.01;
       m.material.opacity = k * (0.64 + 0.36 * sin(f * 0.7 + a * 8));
     });
   }

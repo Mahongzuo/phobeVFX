@@ -43,6 +43,7 @@ function actor(asset) {
   action.clampWhenFinished = true;
   action.play();
   const glow = new Set();
+  const baseColors = new Map();
   asset.scene.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = o.receiveShadow = true;
@@ -52,6 +53,7 @@ function actor(asset) {
     if (o.name !== "BellfallSword") {
       glow.add(o.material);
       o.material.color.multiplyScalar(0.53);
+      baseColors.set(o.material, o.material.color.clone());
     }
   });
   return {
@@ -59,6 +61,9 @@ function actor(asset) {
     pose: (seconds) => {
       action.paused = false;
       mixer.setTime(seconds);
+    },
+    shade: (mult) => {
+      for (const [m, base] of baseColors) m.color.copy(base).multiplyScalar(mult);
     },
     glow: (color, power) => {
       for (const m of glow) {
@@ -264,24 +269,28 @@ export async function createCast(scene, marks, scale, film) {
     caster.root.position.set(c0x, 0, c0z);
     caster.root.rotation.y = 0.35;
     caster.root.visible = (f < F.close || f >= 396) && f < F.detonate;
+    const frozen = ramp(464, 474, f) * (1 - ramp(565, 570, f));
+    caster.shade(1 - 0.58 * frozen);
     caster.glow(
-      0xffa629,
-      keyed(
-        [
-          [40, 0],
-          [44, 0.48],
-          [49, 0.16],
-          [55, 0.082],
-          [71, 0],
-          [141, 0.025],
-          [166, 0.085],
-          [177, 0],
-          [393, 0.06],
-          [460, 0.13],
-          [567, 0.05],
-        ],
-        f,
-      ),
+      frozen > 0.35 ? 0x4ad6ff : 0xffa629,
+      frozen > 0.35
+        ? 0.08 + 0.14 * ramp(510, 560, f)
+        : keyed(
+            [
+              [40, 0],
+              [44, 0.48],
+              [49, 0.16],
+              [55, 0.082],
+              [71, 0],
+              [141, 0.025],
+              [166, 0.085],
+              [177, 0],
+              [393, 0.06],
+              [460, 0.13],
+              [567, 0.05],
+            ],
+            f,
+          ),
     );
     const coil = gate(f, 235, 260, 324, 330);
     const lock = 1 - ramp(321, 328, f) + gate(f, 368, 373, 383, 388) + gate(f, 398, 404, 463, 468) + ramp(472, 478, f);
