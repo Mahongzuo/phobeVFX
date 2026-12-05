@@ -24,3 +24,4 @@ assets/smoke-[1-9].png
 assets/filament.png
 assets/sword-cuts.json
 dist/
+!docs/preview.mp4

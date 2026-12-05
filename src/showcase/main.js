@@ -89,6 +89,8 @@ playing(state.playing);
 seek(0);
 
 async function init() {
+  const quality = $("#quality");
+  if (capture) quality.value = "full";
   const stage = await createStage($("#screen"));
   const { renderer, scene, camera } = stage;
   const film = await loadCamera();
@@ -122,6 +124,11 @@ async function init() {
     const context = { f, stage, camera, bell, cast, marks: film.marks };
     for (const layer of layers) layer.update(f, context);
     stage.render();
+  };
+  quality.onchange = () => {
+    stage.resize();
+    seek(state.time);
+    quality.blur();
   };
   new ResizeObserver(() => {
     stage.resize();

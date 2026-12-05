@@ -1,4 +1,33 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><title>钟裂 · Bellfall V5</title>
-<script>location.replace("./showcase.html"+location.search+location.hash)</script>
-<a href="./showcase.html">打开钟裂 V5</a></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100f12">
+<link rel="icon" href="data:,">
+<title>钟裂 · Bellfall V5</title>
+<script>
+const q = new URLSearchParams(location.search);
+if (["fps","t","capture"].some(k => q.has(k))) location.replace("./showcase.html"+location.search+location.hash);
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100f12;color:#f3eee7;font:15px/1.6 system-ui,sans-serif;color-scheme:dark}
+main{width:min(1160px,94vw);margin:auto;padding:clamp(16px,4vh,48px) 0}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font:600 28px serif;letter-spacing:.15em;margin:0}em{font:italic 18px Georgia;color:#b6a89a;letter-spacing:0}
+a{color:#d8c8b5;text-underline-offset:4px}video{display:block;width:100%;max-height:72vh;aspect-ratio:16/9;background:#09090b;margin:18px 0;object-fit:contain}
+p{margin:0;color:#b9b2aa;font-size:14px}.play{background:#edcb9e;color:#211713;padding:11px 20px;border-radius:5px;font-weight:600;text-decoration:none}
+.play:hover{background:#ffe3be}strong{font-weight:500}small{color:#b9b2aa}
+@media(max-width:620px){.play{text-align:center;width:100%}em{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>钟裂 <em>Bellfall · V5</em></h1><a href="https://github.com/Mahongzuo/phobeVFX">GitHub 源码</a></header>
+<video controls muted autoplay loop playsinline poster="./docs/f478.jpg" src="./docs/preview.mp4" aria-label="钟裂 V5 视频预览"></video>
+<footer><div><strong>视频预览</strong> <small>720p · 60 fps · 约 5 MB</small>
+<p>实时版可逐帧查看、慢放和切换画质。首次加载约 41 MB，建议使用电脑。</p></div>
+<a class="play" href="./showcase.html?fps=1">进入实时演示 →</a></footer>
+</main>
+</body>
+</html>

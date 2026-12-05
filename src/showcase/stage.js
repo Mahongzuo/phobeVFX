@@ -152,7 +152,11 @@ export async function createStage(canvas) {
 
   function resize() {
     const box = canvas.parentElement.getBoundingClientRect();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    const mode = document.querySelector("#quality").value;
+    const budget = mode === "full" ? Infinity : mode === "low" ? 960 * 540 :
+      (matchMedia("(pointer: coarse)").matches ? 1280 * 720 : 1920 * 1080);
+    const ratio = Math.sqrt(budget / Math.max(1, box.width * box.height));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5, ratio));
     renderer.setSize(Math.max(2, box.width), Math.max(2, box.height), false);
     camera.aspect = box.width / Math.max(1, box.height);
     camera.updateProjectionMatrix();

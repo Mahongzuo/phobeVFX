@@ -26,13 +26,19 @@
           <span class="en">Bellfall · V5</span>
         </div>
         <div class="right">
+          <a class="back" href="./index.html">视频</a>
+          <select id="quality" aria-label="渲染画质">
+            <option value="auto">均衡</option>
+            <option value="low">流畅</option>
+            <option value="full">原画</option>
+          </select>
           <span id="backend">加载中</span
           ><button id="full" aria-label="全屏" title="全屏">⛶</button>
         </div>
       </header>
       <section id="stage" aria-label="实时三维特效">
         <canvas id="screen"></canvas>
-        <div id="notice" role="status">正在载入钟体与材质…</div>
+        <div id="notice" role="status">正在加载实时场景（约 41 MB）…</div>
       </section>
       <footer>
         <div class="controls">
